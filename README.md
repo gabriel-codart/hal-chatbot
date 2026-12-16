@@ -1,26 +1,26 @@
-# Projeto HAL9000 🛰️
+# HAL Chatbot 🤖
 
-<img src="./public/hal-9000.png" alt="HAL9000" width="200"/>
+<img src="./public/hal-9000.png" alt="HAL Chatbot" width="180"/>
 
-# Projeto HAL9000 🛰️
+Aplicação web de assistente virtual baseada em **Inteligência Artificial Generativa**, construída com **React + Vite** e integrada à API do **Google Gemini**. 
 
-Bem-vindo ao Projeto HAL9000!
+O nome **HAL** é uma homenagem sutil ao clássico computador de *2001: Uma Odisseia no Espaço*, mas o foco do projeto é entregar um chatbot moderno, rápido e funcional para assistências gerais, dúvidas técnicas e conversação natural.
 
-Este é um chatbot inspirado no icônico personagem HAL9000 do filme "2001: Uma Odisseia no Espaço". HAL9000 é um computador com avançada inteligência artificial, capaz de interagir com os usuários.
+## ✨ Funcionalidades
 
-## Funcionalidades 🤖
+- **Conversação em Tempo Real:** Interface responsiva para diálogos contínuos com gerenciamento de histórico de contexto.
+- **Integração com IA Generativa:** Comunicação com modelos LLM de alta velocidade via SDK oficial (`@google/genai`).
+- **Arquitetura Segura:** Proteção de credenciais (`GEMINI_API_KEY`) via variáveis de ambiente e rotas serverless na Vercel.
+- **Interface Moderna:** Experiência de usuário limpa, leve e adaptada para desktop e dispositivos móveis.
 
-- **Conversação Interativa:** HAL9000 responde às mensagens dos usuários de uma maneira que emula a personalidade e o estilo de fala do personagem HAL9000 do filme.
-- **Entretenimento Nerd:** HAL9000 fornece curiosidades, citações e referências relacionadas à ficção científica e ao universo de "2001: Uma Odisseia no Espaço".
-- **Experiência HAL9000:** Interaja com HAL9000 como se estivesse conversando com o próprio computador da nave espacial Discovery.
+## 🛠️ Tecnologias Utilizadas
 
-## Como Usar 🚀
+- **Frontend:** React, Vite, JavaScript/TypeScript, CSS/Tailwind
+- **IA & Backend:** Google Gemini API (`@google/genai`), Vercel Serverless Functions
+- **Deploy:** Vercel
 
-1. Clone o repositório: `git clone https://github.com/seu-usuario/projeto-hal9000.git`
-2. Instale as dependências: `npm install`
-3. Execute o projeto: `npm run dev`
-4. Converse com HAL9000 e divirta-se!
+## 🚀 Como Executar Localmente
 
-## Contribuição ✨
-
-Contribuições são bem-vindas! Se você é um entusiasta de ficção científica, desenvolvedor de IA ou apenas um fã de "2001: Uma Odisseia no Espaço" e quer ajudar a melhorar a emulação do HAL9000, sinta-se à vontade para enviar pull requests.
+1. Clone o repositório:
+   ```bash
+   git clone [https://github.com/GABRIEL-CODART/hal-chatbot.git](https://github.com/GABRIEL-CODART/hal-chatbot.git)
