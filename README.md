@@ -19,8 +19,6 @@ O nome **HAL** é uma homenagem sutil ao clássico computador de *2001: Uma Odis
 - **IA & Backend:** Google Gemini API (`@google/genai`), Vercel Serverless Functions
 - **Deploy:** Vercel
 
-## 🚀 Como Executar Localmente
+## 🤝 Contribuição
 
-1. Clone o repositório:
-   ```bash
-   git clone [https://github.com/GABRIEL-CODART/hal-chatbot.git](https://github.com/GABRIEL-CODART/hal-chatbot.git)
+​Sugestões, melhorias de interface e novas funcionalidades são bem-vindas! Sinta-se à vontade para abrir uma issue ou enviar um pull request.
