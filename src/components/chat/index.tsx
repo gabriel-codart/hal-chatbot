@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Header from "../header";
 import Footer from "../footer";
 
 interface ChatMessage {
@@ -7,6 +8,7 @@ interface ChatMessage {
 }
 
 function Chat() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -14,10 +16,18 @@ function Chat() {
   const requestInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollTop = messagesEndRef.current.scrollHeight;
     }
   }, [chatHistory, isLoading]);
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }
 
   async function sendRequest() {
     const rawText = requestInput.current?.value ?? "";
@@ -100,29 +110,45 @@ function Chat() {
   };
 
   return (
-    <>
-      {chatHistory.length === 0 && isLoading ? (
-        <div className="initial-text">
-          <p>Carregando...</p>
-        </div>
-      ) : chatHistory.length === 0 && !isLoading ? (
-        <div className="initial-text">
-          <h1>HAL Chatbot</h1>
-          <p>Para iniciar uma conversa, digite algo abaixo.</p>
-        </div>
-      ) : (
-        <ul className="chat-history" ref={messagesEndRef}>
-          {chatHistory.map((message, index) => (
-            <li key={index} className={`message-${message.author}`}>
-              <strong>{message.author}</strong>
-              <p>{message.text}</p>
-            </li>
-          ))}
-          {isLoading && <li>Carregando...</li>}
-        </ul>
-      )}
+    <div className="chat-shell">
+      <Header theme={theme} onToggleTheme={handleToggleTheme} />
 
-      <div className="fixed">
+      <main className="chat-main">
+        {chatHistory.length === 0 && !isLoading ? (
+          <div className="initial-text">
+            <h1>HAL Chatbot</h1>
+            <p>Para iniciar uma conversa, digite algo abaixo.</p>
+          </div>
+        ) : (
+          <ul className="chat-history" ref={messagesEndRef}>
+            {chatHistory.map((message, index) => {
+              const isBot = message.author === "HAL";
+              const showPlaceholder = isBot && !message.text && isLoading;
+
+              return (
+                <li
+                  key={index}
+                  className={`message-row ${isBot ? "message-hal" : "message-user"}`}
+                >
+                  {isBot && (
+                    <img
+                      src="/hal-9000.png"
+                      alt="HAL"
+                      className="message-avatar"
+                    />
+                  )}
+                  <div className="message-bubble">
+                    <span className="message-author">{message.author}</span>
+                    <p>{showPlaceholder ? "Digitando..." : message.text}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </main>
+
+      <div className="chat-composer">
         <div className="input-group">
           <input
             ref={requestInput}
@@ -142,7 +168,7 @@ function Chat() {
 
         <Footer />
       </div>
-    </>
+    </div>
   );
 }
 
