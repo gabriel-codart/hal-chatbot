@@ -10,10 +10,13 @@ interface ChatMessage {
 function Chat() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLUListElement>(null);
   const requestInput = useRef<HTMLInputElement>(null);
+
+  const canSend = !isLoading && /[\p{L}\p{N}]/u.test(inputValue.trim());
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -30,17 +33,13 @@ function Chat() {
   }
 
   async function sendRequest() {
-    if (isLoading) {
+    if (!canSend) {
       return;
     }
 
-    const rawText = requestInput.current?.value ?? "";
-    const messageText = rawText.trim();
-
-    if (!messageText) {
-      window.alert("Digite algo para iniciar a conversa.");
-      return;
-    }
+    const messageText = inputValue.trim();
+    setInputValue("");
+    setIsLoading(true);
 
     if (requestInput.current) {
       requestInput.current.value = "";
@@ -127,7 +126,9 @@ function Chat() {
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      sendRequest();
+      if (canSend) {
+        sendRequest();
+      }
     }
   };
 
@@ -175,6 +176,8 @@ function Chat() {
           <input
             ref={requestInput}
             type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
             placeholder="Digite algo..."
             onKeyDown={handleKeyDown}
             disabled={isLoading}
@@ -183,7 +186,7 @@ function Chat() {
             type="button"
             className="btn-send"
             onClick={sendRequest}
-            disabled={isLoading}
+            disabled={!canSend}
           >
             ➜
           </button>
