@@ -34,6 +34,12 @@ function Chat() {
 
     setIsLoading(true);
 
+    setChatHistory((prev) => [
+      ...prev,
+      { author: "Você", text: messageText },
+      { author: "HAL", text: "" },
+    ]);
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -41,27 +47,46 @@ function Chat() {
         body: JSON.stringify({ message: messageText }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Erro na resposta do servidor");
+      if (!res.ok || !res.body) {
+        throw new Error("Erro na resposta do servidor");
       }
 
-      setChatHistory((prev) => [
-        ...prev,
-        { author: "Você", text: messageText },
-        { author: "HAL", text: data.reply || "Sem resposta no momento." },
-      ]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+      let finished = false;
+
+      while (!finished) {
+        const { done, value } = await reader.read();
+        finished = done;
+
+        if (value) {
+          accumulated += decoder.decode(value, { stream: !done });
+          const currentText = accumulated;
+
+          setChatHistory((prev) => {
+            const updated = [...prev];
+            const lastIndex = updated.length - 1;
+            if (lastIndex >= 0 && updated[lastIndex].author === "HAL") {
+              updated[lastIndex] = { ...updated[lastIndex], text: currentText };
+            }
+            return updated;
+          });
+        }
+      }
     } catch (error) {
       console.error("Erro ao enviar a mensagem:", error);
-      setChatHistory((prev) => [
-        ...prev,
-        { author: "Você", text: messageText },
-        {
-          author: "HAL",
-          text: "Não foi possível obter resposta agora. Tente novamente em instantes.",
-        },
-      ]);
+      setChatHistory((prev) => {
+        const updated = [...prev];
+        const lastIndex = updated.length - 1;
+        if (lastIndex >= 0 && updated[lastIndex].author === "HAL") {
+          updated[lastIndex] = {
+            ...updated[lastIndex],
+            text: "Não foi possível obter resposta agora. Tente novamente em instantes.",
+          };
+        }
+        return updated;
+      });
     } finally {
       setIsLoading(false);
     }

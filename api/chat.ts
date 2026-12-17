@@ -18,16 +18,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
+    const stream = await ai.models.generateContentStream({
+      model: "gemini-3.5-flash-lite",
       contents: message,
+      config: {
+        systemInstruction:
+          "Seu nome é HAL. Você é um assistente virtual objetivo e prestativo. Responda no mesmo idioma do usuário sem precisar repetir seu nome em toda frase, mas assuma que você se chama HAL caso perguntem.",
+      },
     });
 
-    return res.status(200).json({
-      reply: response.text ?? "",
-    });
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+
+    for await (const chunk of stream) {
+      if (chunk.text) {
+        res.write(chunk.text);
+      }
+    }
+
+    return res.end();
   } catch (error) {
     console.error("Erro na API Gemini:", error);
-    return res.status(500).json({ error: "Falha ao consultar o modelo" });
+    if (!res.headersSent) {
+      return res.status(500).json({ error: "Falha ao consultar o modelo" });
+    }
+    return res.end();
   }
 }
