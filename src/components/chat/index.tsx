@@ -30,6 +30,10 @@ function Chat() {
   }
 
   async function sendRequest() {
+    if (isLoading) {
+      return;
+    }
+
     const rawText = requestInput.current?.value ?? "";
     const messageText = rawText.trim();
 
@@ -57,7 +61,20 @@ function Chat() {
         body: JSON.stringify({ message: messageText }),
       });
 
-      if (!res.ok || !res.body) {
+      if (!res.ok) {
+        let serverMessage = "Erro na resposta do servidor";
+        try {
+          const errorData = (await res.json()) as { error?: string };
+          if (errorData.error) {
+            serverMessage = errorData.error;
+          }
+        } catch {
+          // Mantém mensagem padrão se o corpo não for JSON
+        }
+        throw new Error(serverMessage);
+      }
+
+      if (!res.body) {
         throw new Error("Erro na resposta do servidor");
       }
 
@@ -86,13 +103,18 @@ function Chat() {
       }
     } catch (error) {
       console.error("Erro ao enviar a mensagem:", error);
+      const friendlyMessage =
+        error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível obter resposta agora. Tente novamente em instantes.";
+
       setChatHistory((prev) => {
         const updated = [...prev];
         const lastIndex = updated.length - 1;
         if (lastIndex >= 0 && updated[lastIndex].author === "HAL") {
           updated[lastIndex] = {
             ...updated[lastIndex],
-            text: "Não foi possível obter resposta agora. Tente novamente em instantes.",
+            text: friendlyMessage,
           };
         }
         return updated;
@@ -155,6 +177,7 @@ function Chat() {
             type="text"
             placeholder="Digite algo..."
             onKeyDown={handleKeyDown}
+            disabled={isLoading}
           />
           <button
             type="button"
